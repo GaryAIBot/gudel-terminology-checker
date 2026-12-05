@@ -18,3 +18,12 @@ def test_longest_overlap_wins():
     assert len(findings)==1
     assert findings[0]["matched_text"]=="Central lubrication system"
 
+def test_misspelling_is_reported_in_english():
+    findings=check_text("Install the sidegide.",GLOSSARY["terms"])
+    typo=next(x for x in findings if x["status"]=="misspelled")
+    assert typo["suggested_replacements"]==["sideguide"]
+
+def test_unambiguous_german_terms_are_active():
+    assert GLOSSARY["stats"]["german_terms"]>0
+    findings=check_text("Die Sechskantschraub montieren.",GLOSSARY["terms"],"de-CH")
+    assert any(x["status"]=="misspelled" and x["suggested_replacements"]==["sechskantschraube"] for x in findings)
